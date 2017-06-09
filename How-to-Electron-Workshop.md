@@ -46,23 +46,17 @@ Look through these files in detail and get to know some of the important parts b
 
 ## Let's add a map!
 We all know we want to put a map front-and-center so why wait. Mapzen.js makes it easy to add a map to anything that supports HTML and JS. Here goes.
+
 It's easiest to follow along with any one of the awesome tutorials in Mapzen.js or Search documentations, such as [add-search-to-a-map](https://mapzen.com/documentation/search/add-search-to-a-map/) or [create-a-basic-web-map-using-mapzenjs](https://mapzen.com/documentation/mapzen-js/get-started/#create-a-basic-web-map-using-mapzenjs).
 
 The gist of it is as follows.
 
-1. Add the map `<div>` and `<style>` boilerplate to the HTML page on which the map will be displayed. So our index.html will look something like:
+1. Add the map `<div>` and `<style>` boilerplate to the HTML page on which the map will be displayed. 
+
+This part will go at the end of the `<head> ... </head>` section.
 
 ```html
-<!DOCTYPE html>
-<html>
-  <head>
-    <meta charset="UTF-8">
-    <title>My Awesome Electron App</title>
-
-    <!-- Stylesheets -->
-    <link rel="stylesheet" href="https://mapzen.com/common/styleguide/styles/styleguide.css">
-    
-     <!-- Mapzen.js -->
+    <!-- Mapzen.js -->
     <link rel="stylesheet" href="https://mapzen.com/js/mapzen.css">
     <script src="https://mapzen.com/js/mapzen.min.js"></script>
     <style>
@@ -77,39 +71,35 @@ The gist of it is as follows.
         position: absolute;
       }
     </style>
-  </head>
-  <body id="body">
+```
 
+and this inside the `<body> ... </body>` section...
+
+```html
     <!-- THE MAP -->
     <div id="map-container">
       <div id="map"></div>
     </div>
-
-  </body>
-
-  <!-- Javascript -->
-  <script src="https://mapzen.com/common/styleguide/scripts/mapzen-styleguide.min.js"></script>
-  <script src="./index_renderer.js" charset="utf-8"></script>
-
-</html>
 ```
 
 Now we'll need to add the JS code that initializes the map with an `api_key` and initial center and zoom level. So `index_renderer.js` should now look more like the following. *NOTE: replace `mapzen-xxxxxx` with your API key.*
 
-```javascript
-const { ipcRenderer } = require('electron');
-const settings = require('electron-settings');
-const config = require('./config.json');
+Add a global `map` variable just above the page loading handler function and a call to `initMap()` inside the loading handler.
 
-let map;
+```javascript
+let map; // <--- global map variable
 
 // handle window loading event
 document.getElementById('body').onload = function () {
   console.log('good news: index window is loading!');  
 
-  initMap();
+  initMap(); // <--- initialize your map
 };
+```
 
+Now add the body of the `initMap()` function just below the loading handler, like so.
+
+```javascript
 function initMap() {
   // Add a Mapzen API key
   L.Mapzen.apiKey = 'mapzen-xxxxxxx';
