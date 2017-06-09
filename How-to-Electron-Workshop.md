@@ -107,7 +107,7 @@ function initMap() {
   map = L.Mapzen.map('map', { maxZoom: 18, minZoom: 2 });
   
   // Set the center of the map to be the San Francisco Bay Area at zoom level 12
-  map.setView([0, 0], 2);
+  map.setView([40, -90], 4);
 
   var geocoder = L.Mapzen.geocoder();
   geocoder.addTo(map);
