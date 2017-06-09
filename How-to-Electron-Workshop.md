@@ -82,7 +82,8 @@ and this inside the `<body> ... </body>` section...
     </div>
 ```
 
-Now we'll need to add the JS code that initializes the map with an `api_key` and initial center and zoom level. So `index_renderer.js` should now look more like the following. *NOTE: replace `mapzen-xxxxxx` with your API key.*
+Now we'll need to add the JS code that initializes the map with an `api_key` and initial center and zoom level. So let's update `index_renderer.js` as follows. *NOTE: replace `mapzen-xxxxxx` with your API key.*
+
 
 Add a global `map` variable just above the page loading handler function and a call to `initMap()` inside the loading handler.
 
