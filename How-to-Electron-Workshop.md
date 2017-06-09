@@ -88,6 +88,7 @@ Now we'll need to add the JS code that initializes the map with an `api_key` and
 Add a global `map` variable just above the page loading handler function and a call to `initMap()` inside the loading handler.
 
 ```javascript
+const api_key = 'mapzen-xxxxxxx';
 let map; // <--- global map variable
 
 // handle window loading event
@@ -103,7 +104,7 @@ Now add the body of the `initMap()` function just below the loading handler, lik
 ```javascript
 function initMap() {
   // Add a Mapzen API key
-  L.Mapzen.apiKey = 'mapzen-xxxxxxx';
+  L.Mapzen.apiKey = api_key;
   map = L.Mapzen.map('map', { maxZoom: 18, minZoom: 2 });
   
   // Set the center of the map to be the San Francisco Bay Area at zoom level 12
