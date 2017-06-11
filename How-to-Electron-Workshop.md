@@ -175,3 +175,117 @@ function lookupLocation(lat, lng) {
 Now we can again run our code and examine the console window as we click on the map. We should see something like this when expanding the log statement right after the lat/lng pair.
 
 [[images/preview4.png]]
+
+## Geometries with Who's on First
+Congratulations on getting this far! Now let's connect the reverse geocoding results to the Who's on First data by grabbing the geometries for the regions the user is clicking on.
+
+Again, we've prepared a simple wrapper for the WOF data to make it more accessable in our app. We'll need to include that wrapper in our `index_renderer.js` file with the following line at top of the file.
+
+```javascript
+const whosonfirst = require('./mapzen-util/src/js/whosonfirst');
+```
+
+Then we will make use of the `whosonfirst()` function we just imported inside the callback function of `search`.
+To make it easier to follow, let's just see what the entire `lookupLocation()` function should now look like.
+
+```javascript
+function lookupLocation(lat, lng) {
+  console.log(lat, lng);
+
+  const options = {
+    api_key: api_key,
+    endpoint: 'reverse',
+    params: {
+      'point.lat': lat,
+      'point.lon': lng,
+      layers: 'region'
+    }
+  };
+  search(options, function (err, results) {
+    console.log('reverse geocoding results', results);
+
+    if (results.features.length < 1) {
+      console.log('no reverse geocoding results');
+      return;
+    }    
+
+    const wofOptions = {
+      id: results.features[0].properties.source_id
+    };
+    whosonfirst(wofOptions, function (err, region) {
+      console.log('region details', region);
+    });
+  });
+}
+```
+
+The new code will check that there is at least one result being returned from reverse geocoding and then using the `source_id` of that first result to lookup the full record's data in WOF.
+
+## Draw polygons on the map
+The last step is to draw the geometry we received from WOF on our map. We'll just use Leaflet's built in drawing capabilities for this step, but keep in mind there are better ways to draw data on the map using Tangram and scene files, as described in Rhonda Friberg's excellent [blog series](https://mapzen.com/blog/map-sandwich/).
+
+Here is a function that will draw the results of both the search and WOF queries on our map. It also requires that we add a new global variable at the top to keep track of the highlights we're drawing for each clicked region. We need to remove the previous one before drawing a new one to keep the map clutter free.
+
+So let's put the highlight declaration at the top of the `index_renderer.js` file, along with the other global variables.
+
+```javascript
+let highlight;
+```
+
+And let's define the `addToMap()` function at the very bottom of the same file, like so.
+
+```javascript
+function addToMap(searchResult, wofResult) {
+  // if previous highlight was drawn, remove it
+  if (highlight) {
+    map.removeLayer(highlight);
+  }
+
+  highlight = L.geoJson(wofResult, {
+    style: function (feature) {
+      return {
+        weight: 1,
+        color: 'purple',
+        opacity: '0.7'
+      };
+    }
+  }).addTo(map);
+  
+  highlight.bindPopup(searchResult.properties.label).openPopup();
+}
+```
+
+Now all that's left to do is call our new drawing function in the right place and with the right parameters. Again for the sake of simplicity, here's what the entire `lookupLocation()` function should look like once the drawing function call has been added.
+
+```javascript
+function lookupLocation(lat, lng) {
+  console.log(lat, lng);
+
+  const options = {
+    api_key: api_key,
+    endpoint: 'reverse',
+    params: {
+      'point.lat': lat,
+      'point.lon': lng,
+      layers: 'region'
+    }
+  };
+  search(options, function (err, results) {
+    console.log('reverse geocoding results', results);
+
+    if (results.features.length < 1) {
+      console.log('no reverse geocoding results');
+      return;
+    }    
+
+    const wofOptions = {
+      id: results.features[0].properties.source_id
+    };
+    whosonfirst(wofOptions, function (err, region) {
+      console.log('region details', region);
+
+      **addToMap(results.features[0], region); // <--- DRAWS THE RESULTS ON MAP**
+    });
+  });
+}
+```
