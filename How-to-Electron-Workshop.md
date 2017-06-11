@@ -284,8 +284,18 @@ function lookupLocation(lat, lng) {
     whosonfirst(wofOptions, function (err, region) {
       console.log('region details', region);
 
-      **addToMap(results.features[0], region); // <--- DRAWS THE RESULTS ON MAP**
+      addToMap(results.features[0], region); // <--- DRAWS THE RESULTS ON MAP
     });
   });
 }
 ```
+
+And there you have it, folks! You are now the creators of an Electron application that takes advantage of Mapzen Vector Tiles, Tangram, Mapzen Search, and Who's on First. Not bad for an hour's worth of work! 👏 👏 👏 
+
+[[images/preview5.png]]
+
+# Extra Credit
+
+## Mapzen Developer Authentication
+
+So far we've just been hard-coding our API key inside the app, which works for a lot of applications, however, there are some use-cases that require the user to provide their own API key to be used in things such as batch search, for example. For these use-cases, we've implemented a very basic authentication wrapper and included it within the `mapzen-util` directory. Let's see how it can be used to add user login and authentication to our existing application.
