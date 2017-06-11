@@ -142,3 +142,36 @@ function lookupLocation(lat, lng) {
 Let's run the code at this point and watch the console window to see what happens when we click on the map.
 
 [[images/preview3.png]]
+
+## Reverse geocode the clicks
+Now that we have the location of every click on the map, let's use the Mapzen Search API to lookup the region the location falls within. We'll be using a simple wrapper in the `mapzen-util` directory. Let's first include that wrapper in our `index_renderer.js` file. At the top of the file, after all the other `require` statements add the following.
+
+```javascript
+const search = require('./mapzen-util/src/js/mapzenSearch');
+```
+
+That will load the wrapper and make a new function called `search()` for us to use in order to access Mapzen Search. To make use of the function we need to create an `options` object with all the information needed to send a successful request to the search engine. We'll need to make our `lookupLocation()` function look like this.
+
+```javascript
+function lookupLocation(lat, lng) {
+  console.log(lat, lng);
+
+  const options = {
+    host: 'https://search.mapzen.com',
+    api_key: api_key,
+    endpoint: 'reverse',
+    params: {
+      'point.lat': lat,
+      'point.lon': lng,
+      layers: 'region'
+    }
+  };
+  search(options, function (err, results) {
+    console.log(results);
+  });
+}
+```
+
+Now we can again run our code and examine the console window as we click on the map. We should see something like this when expanding the log statement right after the lat/lng pair.
+
+[[images/preview4.png]]
