@@ -300,9 +300,79 @@ And there you have it, folks! You are now the creators of an Electron applicatio
 
 So far we've just been hard-coding our API key inside the app, which works for a lot of applications, however, there are some use-cases that require the user to provide their own API key to be used in things such as batch search, for example. For these use-cases, we've implemented a very basic authentication wrapper and included it within the `mapzen-util` directory. Let's see how it can be used to add user login and authentication to our existing application.
 
-First, let's get rid of the global `api_key` variable. Starting in this section we're going to rely on the `electron-settings` module to keep track of all of our user-specific global variables, such as current API key and avatar image URL. Make sure this line is included at the top of the `index_renderer.js` file. `const settings = require('electron-settings');`
+Let's start with the visual indicator of authentication: the user avatar! We can add a simple bar and avatar button to the top of our window. Here's what the `index.html` could look like with the avatar header in place.
 
-Now we need to send out some events to the main process and register to listen for key updates via an incoming event from the main process. Here's the corresponding code. It should be placed right after the global variables at the top of the file. The Electron IpcRenderer object allows renderer processes to communicate with the main process.
+```html
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8">
+    <title>My Awesome Electron App</title>
+
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="https://mapzen.com/common/styleguide/styles/styleguide.css">
+
+    <!-- Mapzen.js -->
+    <link rel="stylesheet" href="https://mapzen.com/js/mapzen.css">
+    <script src="https://mapzen.com/js/mapzen.min.js"></script>
+    <style>
+      html,body{margin: 0; padding: 0;}
+      #map-container {
+        height: calc(100% - 55px);
+        position: relative;
+      }
+      #map {
+        height: 100%;
+        width: 100%;
+        position: absolute;
+      }
+      #header {
+        height: 55px;
+        width: 100%;
+        background-color: #1e0e33;
+        color: #f8f8f8;
+        text-align: center;
+        display: inline-block;
+        vertical-align: middle;
+        line-height: normal;
+        line-height: 50px;
+        width: 100%;
+      }
+    </style>
+
+  </head>
+  <body id="body">
+
+    <!-- HEADER with user avatar -->
+    <div id="header">
+      <img id="user-avatar" class="avatar-byline">
+    </div>
+
+    <!-- THE MAP -->
+    <div id="map-container">
+      <div id="map"></div>
+    </div>
+
+  </body>
+
+  <!-- Javascript -->
+  <script src="https://mapzen.com/common/styleguide/scripts/mapzen-styleguide.min.js"></script>
+  <script src="./index_renderer.js" charset="utf-8"></script>
+
+</html>
+```
+
+With the UI components in place, let's hook them up to some JavaScript in our `index_renderer.js`
+
+First, let's get rid of the global `api_key` variable. Starting in this section we're going to rely on the `electron-settings` module to keep track of all of our user-specific global variables, such as current API key and avatar image URL. Make sure this line is included at the top of the `index_renderer.js` file. 
+
+```javascript
+const settings = require('electron-settings');
+```
+
+Now find and replace all usage of `api_key` with `setting.get('current_api_key')`. Great!
+
+Next, we need to send out some events to the main process and register to listen for key updates via an incoming event from the main process. Here's the corresponding code. It should be placed right after the global variables at the top of the file. The Electron `ipcRenderer` object allows renderer processes to communicate with the main process.
 
 ```javascript
 // let main process know that you're interested in key update events
@@ -311,4 +381,5 @@ ipcRenderer.send('waiting_for_key_updates');
 ipcRenderer.on('api_key_updated', updateKey);
 ```
 
-In the above code, we register for the `api_key_updated` event with a function called `updateKey()` which we now need to implement. This will be the place to update visual representation of the user, such as avatar on this window, which we will get to in a few steps. For now, let's just make an empty function.
+In the above code, we register for the `api_key_updated` event with a function called `updateKey()` which we now need to implement. This will be the place to update visual representation of the user, such as avatar on this window, which we will get to in a few steps. 
+
