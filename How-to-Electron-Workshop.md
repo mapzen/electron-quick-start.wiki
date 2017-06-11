@@ -118,3 +118,27 @@ function initMap() {
 Now save all your files and start the application back up again by running `npm start`. If all went smoothly you should be looking at a beautiful map of the world that takes up the entire browser window of your Electron app.
 
 [[images/preview2.png]]
+
+## Let's catch some clicks
+In this step, we're going to detect when a user clicks on the map and do something useful with the location they clicked on. First, let's add an event handler for the `click` action.
+
+In the `index_renderer.js` file at the end of the `initMap()` function add the following code. 
+
+```javascript
+  map.on('click', function (e) {
+    lookupLocation(e.latlng.lat, e.latlng.lng);
+  });
+```
+
+This code says that anytime the `click` event is detected, the code inside the handler function should be executed, which in this case simply calls the function `lookupLocation()` which we will define in the next step.
+Right after the `initMap()` function, create a new function that will at first simply print the `latitude` and `longitude` to the console.
+
+```
+function lookupLocation(lat, lng) {
+  console.log(lat, lng);
+}
+```
+
+Let's run the code at this point and watch the console window to see what happens when we click on the map.
+
+[[images/preview3.png]]
