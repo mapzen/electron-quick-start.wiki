@@ -299,3 +299,16 @@ And there you have it, folks! You are now the creators of an Electron applicatio
 ## Mapzen Developer Authentication
 
 So far we've just been hard-coding our API key inside the app, which works for a lot of applications, however, there are some use-cases that require the user to provide their own API key to be used in things such as batch search, for example. For these use-cases, we've implemented a very basic authentication wrapper and included it within the `mapzen-util` directory. Let's see how it can be used to add user login and authentication to our existing application.
+
+First, let's get rid of the global `api_key` variable. Starting in this section we're going to rely on the `electron-settings` module to keep track of all of our user-specific global variables, such as current API key and avatar image URL. Make sure this line is included at the top of the `index_renderer.js` file. `const settings = require('electron-settings');`
+
+Now we need to send out some events to the main process and register to listen for key updates via an incoming event from the main process. Here's the corresponding code. It should be placed right after the global variables at the top of the file. The Electron IpcRenderer object allows renderer processes to communicate with the main process.
+
+```javascript
+// let main process know that you're interested in key update events
+ipcRenderer.send('waiting_for_key_updates');
+// listen for key update event and refresh the map and avatar
+ipcRenderer.on('api_key_updated', updateKey);
+```
+
+In the above code, we register for the `api_key_updated` event with a function called `updateKey()` which we now need to implement. This will be the place to update visual representation of the user, such as avatar on this window, which we will get to in a few steps. For now, let's just make an empty function.
