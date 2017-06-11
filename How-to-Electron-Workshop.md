@@ -122,7 +122,7 @@ Now save all your files and start the application back up again by running `npm 
 ## Let's catch some clicks
 In this step, we're going to detect when a user clicks on the map and do something useful with the location they clicked on. First, let's add an event handler for the `click` action.
 
-In the `index_renderer.js` file at the end of the `initMap()` function add the following code. 
+In the `index_renderer.js` file at the end of the `initMap()` function add the following code. For more details on what the `click` event contains, see the official [Leaflet documentation](http://leafletjs.com/reference-1.0.3.html#map-click).
 
 ```javascript
   map.on('click', function (e) {
