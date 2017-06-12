@@ -456,8 +456,16 @@ Once you've registered a new application or borrowed credentials from a friend y
 
 We're ready to run the application again and see our user authentication in action!
 
-[[images/preview6.png]]
+First thing you'll see this time around is the authentication page, like so.
+
+[[images/preview8.png]]
+
+Once you've successfully logged in you should see your user profile with all the available keys.
 
 [[images/preview7.png]]
 
-[[images/preview8.png]]
+Finally, after selecting a key to be used by the application you can proceed to the map window. You'll notice your avatar proudly displayed in the header.
+
+[[images/preview6.png]]
+
+That's all folks!
