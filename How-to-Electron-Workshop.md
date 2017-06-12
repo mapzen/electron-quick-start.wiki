@@ -82,8 +82,7 @@ and this inside the `<body> ... </body>` section...
     </div>
 ```
 
-Now we'll need to add the JS code that initializes the map with an `api_key` and initial center and zoom level. So let's update `index_renderer.js` as follows. *NOTE: replace `mapzen-xxxxxx` with your API key.*
-
+2. Now we'll need to add the JS code that initializes the map with an `api_key` and initial center and zoom level. So let's update `index_renderer.js` as follows. *NOTE: replace `mapzen-xxxxxx` with your API key.*
 
 Add a global `map` variable just above the page loading handler function and a call to `initMap()` inside the loading handler.
 
@@ -99,7 +98,7 @@ document.getElementById('body').onload = function () {
 };
 ```
 
-Now add the body of the `initMap()` function just below the loading handler, like so.
+3. Now add the body of the `initMap()` function just below the loading handler, like so.
 
 ```javascript
 function initMap() {
@@ -115,7 +114,7 @@ function initMap() {
 }
 ```
 
-Now save all your files and start the application back up again by running `npm start`. If all went smoothly you should be looking at a beautiful map of the world that takes up the entire browser window of your Electron app.
+4. Now save all your files and start the application back up again by running `npm start`. If all went smoothly you should be looking at a beautiful map of the world that takes up the entire browser window of your Electron app.
 
 [[images/preview2.png]]
 
@@ -127,7 +126,7 @@ git checkout map-only
 ## Let's catch some clicks
 In this step, we're going to detect when a user clicks on the map and do something useful with the location they clicked on. First, let's add an event handler for the `click` action.
 
-In the `index_renderer.js` file at the end of the `initMap()` function add the following code. For more details on what the `click` event contains, see the official [Leaflet documentation](http://leafletjs.com/reference-1.0.3.html#map-click).
+1. In the `index_renderer.js` file at the end of the `initMap()` function add the following code. For more details on what the `click` event contains, see the official [Leaflet documentation](http://leafletjs.com/reference-1.0.3.html#map-click).
 
 ```javascript
   map.on('click', function (e) {
@@ -136,7 +135,8 @@ In the `index_renderer.js` file at the end of the `initMap()` function add the f
 ```
 
 This code says that anytime the `click` event is detected, the code inside the handler function should be executed, which in this case simply calls the function `lookupLocation()` which we will define in the next step.
-Right after the `initMap()` function, create a new function that will at first simply print the `latitude` and `longitude` to the console.
+
+2. Right after the `initMap()` function, create a new function that will at first simply print the `latitude` and `longitude` to the console.
 
 ```
 function lookupLocation(lat, lng) {
@@ -144,18 +144,22 @@ function lookupLocation(lat, lng) {
 }
 ```
 
-Let's run the code at this point and watch the console window to see what happens when we click on the map.
+3. Let's run the code at this point and watch the console window to see what happens when we click on the map.
 
 [[images/preview3.png]]
 
 ## Reverse geocode the clicks
-Now that we have the location of every click on the map, let's use the Mapzen Search API to lookup the region the location falls within. We'll be using a simple wrapper in the `mapzen-util` directory. Let's first include that wrapper in our `index_renderer.js` file. At the top of the file, after all the other `require` statements add the following.
+Now that we have the location of every click on the map, let's use the Mapzen Search API to lookup the region the location falls within. We'll be using a simple wrapper in the `mapzen-util` directory. 
+
+1. Let's first include that wrapper in our `index_renderer.js` file. At the top of the file, after all the other `require` statements add the following.
 
 ```javascript
 const search = require('./mapzen-util/src/js/mapzenSearch');
 ```
 
-That will load the wrapper and make a new function called `search()` for us to use in order to access Mapzen Search. To make use of the function we need to create an `options` object with all the information needed to send a successful request to the search engine. We'll need to make our `lookupLocation()` function look like this.
+That will load the wrapper and make a new function called `search()` for us to use in order to access Mapzen Search. To make use of the function we need to create an `options` object with all the information needed to send a successful request to the search engine. 
+
+2. We'll need to make our `lookupLocation()` function look like this.
 
 ```javascript
 function lookupLocation(lat, lng) {
@@ -177,7 +181,7 @@ function lookupLocation(lat, lng) {
 }
 ```
 
-Now we can again run our code and examine the console window as we click on the map. We should see something like this when expanding the log statement right after the lat/lng pair.
+3. Now we can again run our code and examine the console window as we click on the map. We should see something like this when expanding the log statement right after the lat/lng pair.
 
 [[images/preview4.png]]
 
@@ -189,14 +193,13 @@ git checkout map-reverse
 ## Geometries with Who's on First
 Congratulations on getting this far! Now let's connect the reverse geocoding results to the Who's on First data by grabbing the geometries for the regions the user is clicking on.
 
-Again, we've prepared a simple wrapper for the WOF data to make it more accessable in our app. We'll need to include that wrapper in our `index_renderer.js` file with the following line at top of the file.
+1. Again, we've prepared a simple wrapper for the WOF data to make it more accessable in our app. We'll need to include that wrapper in our `index_renderer.js` file with the following line at top of the file.
 
 ```javascript
 const whosonfirst = require('./mapzen-util/src/js/whosonfirst');
 ```
 
-Then we will make use of the `whosonfirst()` function we just imported inside the callback function of `search`.
-To make it easier to follow, let's just see what the entire `lookupLocation()` function should now look like.
+2. Then we will make use of the `whosonfirst()` function we just imported inside the callback function of `search`. To make it easier to follow, let's just see what the entire `lookupLocation()` function should now look like.
 
 ```javascript
 function lookupLocation(lat, lng) {
@@ -236,13 +239,13 @@ The last step is to draw the geometry we received from WOF on our map. We'll jus
 
 Here is a function that will draw the results of both the search and WOF queries on our map. It also requires that we add a new global variable at the top to keep track of the highlights we're drawing for each clicked region. We need to remove the previous one before drawing a new one to keep the map clutter free.
 
-So let's put the highlight declaration at the top of the `index_renderer.js` file, along with the other global variables.
+1. So let's put the highlight declaration at the top of the `index_renderer.js` file, along with the other global variables.
 
 ```javascript
 let highlight;
 ```
 
-And let's define the `addToMap()` function at the very bottom of the same file, like so.
+2. And let's define the `addToMap()` function at the very bottom of the same file, like so.
 
 ```javascript
 function addToMap(searchResult, wofResult) {
@@ -265,7 +268,7 @@ function addToMap(searchResult, wofResult) {
 }
 ```
 
-Now all that's left to do is call our new drawing function in the right place and with the right parameters. Again for the sake of simplicity, here's what the entire `lookupLocation()` function should look like once the drawing function call has been added.
+3. Now all that's left to do is call our new drawing function in the right place and with the right parameters. Again for the sake of simplicity, here's what the entire `lookupLocation()` function should look like once the drawing function call has been added.
 
 ```javascript
 function lookupLocation(lat, lng) {
@@ -300,7 +303,7 @@ function lookupLocation(lat, lng) {
 }
 ```
 
-And there you have it, folks! You are now the creators of an Electron application that takes advantage of Mapzen Vector Tiles, Tangram, Mapzen Search, and Who's on First. Not bad for an hour's worth of work! 👏 👏 👏 
+4. And there you have it, folks! You are now the creators of an Electron application that takes advantage of Mapzen Vector Tiles, Tangram, Mapzen Search, and Who's on First. Not bad for an hour's worth of work! 👏 👏 👏 
 
 [[images/preview5.png]]
 
@@ -315,7 +318,7 @@ git checkout map-reverse-geometry
 
 So far we've just been hard-coding our API key inside the app, which works for a lot of applications, however, there are some use-cases that require the user to provide their own API key to be used in things such as batch search, for example. For these use-cases, we've implemented a very basic authentication wrapper and included it within the `mapzen-util` directory. Let's see how it can be used to add user login and authentication to our existing application.
 
-Let's start with the visual indicator of authentication: the user avatar! We can add a simple bar and avatar button to the top of our window. Here's what the `index.html` could look like with the avatar header in place.
+1. Let's start with the visual indicator of authentication: the user avatar! We can add a simple bar and avatar button to the top of our window. Here's what the `index.html` could look like with the avatar header in place.
 
 ```html
 <!DOCTYPE html>
@@ -379,15 +382,15 @@ Let's start with the visual indicator of authentication: the user avatar! We can
 
 With the UI components in place, let's hook them up to some JavaScript in our `index_renderer.js`
 
-First, let's get rid of the global `api_key` variable. Starting in this section we're going to rely on the `electron-settings` module to keep track of all of our user-specific global variables, such as current API key and avatar image URL. Make sure this line is included at the top of the `index_renderer.js` file. 
+2. Let's get rid of the global `api_key` variable. Starting in this section we're going to rely on the `electron-settings` module to keep track of all of our user-specific global variables, such as current API key and avatar image URL. Make sure this line is included at the top of the `index_renderer.js` file. 
 
 ```javascript
 const settings = require('electron-settings');
 ```
 
-Now find and replace all usage of `api_key` with `setting.get('current_api_key')`. Great!
+3. Now find and replace all usage of `api_key` with `setting.get('current_api_key')`. Great!
 
-We will also need a way to initialize and update the user avatar we just added to the top of the window. We can use the `user-avatar` setting value for the `src` of the image. We also need to attach a listener to the avatar image so clicking it brings up the User Profile window.
+4. We will also need a way to initialize and update the user avatar we just added to the top of the window. We can use the `user-avatar` setting value for the `src` of the image. We also need to attach a listener to the avatar image so clicking it brings up the User Profile window.
 
 ```javascript
 // if you have a user avatar on this page, this will bring up the user profile window
@@ -399,7 +402,7 @@ function initUserAvatar() {
 }
 ```
 
-Now, let's create a function to trigger the display of the User Profile window. This can be accomplished by sending an event to the main process. The Electron `ipcRenderer` object allows renderer processes to communicate with the main process.
+5. Now, let's create a function to trigger the display of the User Profile window. This can be accomplished by sending an event to the main process. The Electron `ipcRenderer` object allows renderer processes to communicate with the main process.
 
 ```javascript
 function showUserProfile() {
@@ -408,7 +411,7 @@ function showUserProfile() {
 }
 ```
 
-Next, we need to send out some events to the main process and register to listen for key updates via an incoming event from the main process. Here's the corresponding code. It should be placed right after the global variables at the top of the file. 
+6. Next, we need to send out some events to the main process and register to listen for key updates via an incoming event from the main process. Here's the corresponding code. It should be placed right after the global variables at the top of the file. 
 
 ```javascript
 // let main process know that you're interested in key update events
@@ -417,7 +420,7 @@ ipcRenderer.send('waiting_for_key_updates');
 ipcRenderer.on('api_key_updated', updateKey);
 ```
 
-In the above code, we register for the `api_key_updated` event with a function called `updateKey()` which we now need to implement. This will be the place to update visual representation of the user, such as avatar on this window as well as anything that uses an API key. For our purposes, we need to update the avatar and reinitialize the map using the new key.
+7. In the above code, we register for the `api_key_updated` event with a function called `updateKey()` which we now need to implement. This will be the place to update visual representation of the user, such as avatar on this window as well as anything that uses an API key. For our purposes, we need to update the avatar and reinitialize the map using the new key.
 
 ```javascript
 function updateKey() {
@@ -426,7 +429,7 @@ function updateKey() {
 }
 ```
 
-At the top of the `initMap()` function, we'll need to add some code to clear the existing map before recreating to avoid exceptions.
+8. At the top of the `initMap()` function, we'll need to add some code to clear the existing map before recreating to avoid exceptions.
 
 ```javascript
 function initMap() {
@@ -444,7 +447,7 @@ function initMap() {
   L.Mapzen.apiKey = settings.get('current_api_key');
 ```
 
-That's it for the renderer code. Now let's add some authentication magic to the main process to make it aware of what these messages from the renderer mean. Open up the `main.js` file and add the following code after the global variables have been declared and before other code.
+9. That's it for the renderer code. Now let's add some authentication magic to the main process to make it aware of what these messages from the renderer mean. Open up the `main.js` file and add the following code after the global variables have been declared and before other code.
 
 ```javascript
 const config = require('./config.json');
@@ -452,7 +455,7 @@ const auth = require('./mapzen-util/src/js/authMain');
 auth.init(ipcMain);
 ```
 
-We will also need a new `config.json` file that will contain all the secret passwords and tokens required to perform authentication. There are excellent resources that you will want to familiarize yourself with when creating a new application.
+10. We will also need a new `config.json` file that will contain all the secret passwords and tokens required to perform authentication. There are excellent resources that you will want to familiarize yourself with when creating a new application.
 * https://github.com/mapzen/wiki/wiki/mapzen.com-OAuth
 * https://github.com/mapzen/oauth_example
 
@@ -469,7 +472,7 @@ Once you've registered a new application or borrowed credentials from a friend y
 }
 ```
 
-We're ready to run the application again and see our user authentication in action!
+11. We're ready to run the application again and see our user authentication in action!
 
 First thing you'll see this time around is the authentication page, like so.
 
