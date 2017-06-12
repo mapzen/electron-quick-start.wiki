@@ -4,7 +4,7 @@ The goal of the workshop is to familiarize the participants with the Electron fr
 
 ## Before we start
 You'll need to have a few things installed on your machine in order to follow along in this workshop. They don't take much time to install, so don't worry.
-* [Git](https://git-scm.com)
+* [Git](https://git-scm.com/book/en/v2/Getting-Started-Installing-Git)
 * [Node.js](https://nodejs.org/en/download/) (which comes with [npm](http://npmjs.com))
 
 Now, let's get started...
