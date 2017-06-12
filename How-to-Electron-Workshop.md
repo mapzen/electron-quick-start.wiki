@@ -456,3 +456,8 @@ Once you've registered a new application or borrowed credentials from a friend y
 
 We're ready to run the application again and see our user authentication in action!
 
+[[images/preview6.png]]
+
+[[images/preview7.png]]
+
+[[images/preview8.png]]
