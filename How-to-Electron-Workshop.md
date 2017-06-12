@@ -119,6 +119,11 @@ Now save all your files and start the application back up again by running `npm 
 
 [[images/preview2.png]]
 
+If you didn't get the same results or just don't have time to follow along on your own, just check out the `map-only` branch to see the code.
+```bash
+git checkout map-only
+```
+
 ## Let's catch some clicks
 In this step, we're going to detect when a user clicks on the map and do something useful with the location they clicked on. First, let's add an event handler for the `click` action.
 
@@ -175,6 +180,11 @@ function lookupLocation(lat, lng) {
 Now we can again run our code and examine the console window as we click on the map. We should see something like this when expanding the log statement right after the lat/lng pair.
 
 [[images/preview4.png]]
+
+Again, this is a checkpoint you can check out in a branch by checking out the `map-reverse` branch.
+```bash
+git checkout map-reverse
+```
 
 ## Geometries with Who's on First
 Congratulations on getting this far! Now let's connect the reverse geocoding results to the Who's on First data by grabbing the geometries for the regions the user is clicking on.
@@ -293,6 +303,11 @@ function lookupLocation(lat, lng) {
 And there you have it, folks! You are now the creators of an Electron application that takes advantage of Mapzen Vector Tiles, Tangram, Mapzen Search, and Who's on First. Not bad for an hour's worth of work! 👏 👏 👏 
 
 [[images/preview5.png]]
+
+Again, this is a checkpoint you can check out in a branch by checking out the `map-reverse-geometry` branch.
+```bash
+git checkout map-reverse-geometry
+```
 
 # Extra Credit
 
@@ -467,5 +482,10 @@ Once you've successfully logged in you should see your user profile with all the
 Finally, after selecting a key to be used by the application you can proceed to the map window. You'll notice your avatar proudly displayed in the header.
 
 [[images/preview6.png]]
+
+The final code can be found in the `map-reverse-geometry-auth` branch.
+```bash
+git checkout map-reverse-geometry-auth
+```
 
 That's all folks!
