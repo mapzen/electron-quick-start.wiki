@@ -372,7 +372,28 @@ const settings = require('electron-settings');
 
 Now find and replace all usage of `api_key` with `setting.get('current_api_key')`. Great!
 
-Next, we need to send out some events to the main process and register to listen for key updates via an incoming event from the main process. Here's the corresponding code. It should be placed right after the global variables at the top of the file. The Electron `ipcRenderer` object allows renderer processes to communicate with the main process.
+We will also need a way to initialize and update the user avatar we just added to the top of the window. We can use the `user-avatar` setting value for the `src` of the image. We also need to attach a listener to the avatar image so clicking it brings up the User Profile window.
+
+```javascript
+// if you have a user avatar on this page, this will bring up the user profile window
+// when avatar is clicked on
+function initUserAvatar() {
+  const defaultAvatar = './mapzen-util/public/img/mapzen-logo.png';
+  document.getElementById('user-avatar').src =  settings.get('user_avatar') || defaultAvatar;
+  document.getElementById('user-avatar').addEventListener('click', showUserProfile);
+}
+```
+
+Now, let's create a function to trigger the display of the User Profile window. This can be accomplished by sending an event to the main process. The Electron `ipcRenderer` object allows renderer processes to communicate with the main process.
+
+```javascript
+function showUserProfile() {
+  // this is how you get the user profile window to be created and shown
+  ipcRenderer.send('user');
+}
+```
+
+Next, we need to send out some events to the main process and register to listen for key updates via an incoming event from the main process. Here's the corresponding code. It should be placed right after the global variables at the top of the file. 
 
 ```javascript
 // let main process know that you're interested in key update events
@@ -381,5 +402,43 @@ ipcRenderer.send('waiting_for_key_updates');
 ipcRenderer.on('api_key_updated', updateKey);
 ```
 
-In the above code, we register for the `api_key_updated` event with a function called `updateKey()` which we now need to implement. This will be the place to update visual representation of the user, such as avatar on this window, which we will get to in a few steps. 
+In the above code, we register for the `api_key_updated` event with a function called `updateKey()` which we now need to implement. This will be the place to update visual representation of the user, such as avatar on this window as well as anything that uses an API key. For our purposes, we need to update the avatar and reinitialize the map using the new key.
 
+```javascript
+function updateKey() {
+  initUserAvatar();
+  initMap();
+}
+```
+
+At the top of the `initMap()` function, we'll need to add some code to clear the existing map before recreating to avoid exceptions.
+
+```javascript
+function initMap() {
+  // clear map if previously existed
+  if (map) {
+    // if previous highlight was drawn, remove it
+    if (highlight) {
+      map.removeLayer(highlight);
+      highlight = null;
+    }
+    document.getElementById('map-container').innerHTML = '<div id="map"></div>';    
+  }  
+
+  // Add a Mapzen API key
+  L.Mapzen.apiKey = settings.get('current_api_key');
+```
+
+That's it for the renderer code. Now let's add some authentication magic to the main process to make it aware of what these messages from the renderer mean. Open up the `main.js` file and add the following code after the global variables have been declared and before other code.
+
+```javascript
+const config = require('./config.json');
+const auth = require('./mapzen-util/src/js/authMain');
+auth.init(ipcMain);
+```
+
+We will also need a new `config.json` file that will contain all the secret passwords and tokens required to perform authentication. There are excellent resources that you will want to familiarize yourself with when creating a new application.
+* https://github.com/mapzen/wiki/wiki/mapzen.com-OAuth
+* https://github.com/mapzen/oauth_example
+
+Once you've registered a new application, or borrowed credentials from a friend you are ready to create the config file.
