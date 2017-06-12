@@ -441,4 +441,18 @@ We will also need a new `config.json` file that will contain all the secret pass
 * https://github.com/mapzen/wiki/wiki/mapzen.com-OAuth
 * https://github.com/mapzen/oauth_example
 
-Once you've registered a new application, or borrowed credentials from a friend you are ready to create the config file.
+Once you've registered a new application or borrowed credentials from a friend you are ready to create the `./config.json` file. It should look something like this.
+
+```javascript
+{
+  "auth": {
+    "client_id": "some-very-long-string",
+    "client_secret": "some-very-long-string",
+    "redirect_uri": "http://localhost:9000/mapzen/auth/callback",
+    "host": "https://mapzen.com"
+  }
+}
+```
+
+We're ready to run the application again and see our user authentication in action!
+
