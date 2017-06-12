@@ -455,7 +455,7 @@ const auth = require('./mapzen-util/src/js/authMain');
 auth.init(ipcMain);
 ```
 
-10. We will also need a new `config.json` file that will contain all the secret passwords and tokens required to perform authentication. There are excellent resources that you will want to familiarize yourself with when creating a new application.
+10. We will also need a new `config.json` file that will contain all the secret passwords and tokens required to perform authentication. There are excellent resources that you will want to familiarize yourself with when creating a new application. *Note: the following links are both pointing to private repositories in the Mapzen org, so if they appear broken for you ask an admin to add you as a collaborator.*
 * https://github.com/mapzen/wiki/wiki/mapzen.com-OAuth
 * https://github.com/mapzen/oauth_example
 
@@ -486,7 +486,8 @@ Finally, after selecting a key to be used by the application you can proceed to 
 
 [[images/preview6.png]]
 
-The final code can be found in the `map-reverse-geometry-auth` branch.
+The final code can be found in the `map-reverse-geometry-auth` branch. Beware that you will need to create a config.json file as described in step 10 before this branch will run successfully.
+
 ```bash
 git checkout map-reverse-geometry-auth
 ```
